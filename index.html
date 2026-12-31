@@ -84,6 +84,7 @@ nav button[aria-current=page]{background:var(--wine);border-color:var(--wine);co
     <nav aria-label="Seções">
       <button data-act="tab" data-v="musicas">Músicas</button>
       <button data-act="tab" data-v="eventos">Eventos</button>
+      <button data-act="tab" data-v="exercicios">Exercícios</button>
     </nav>
   </div>
 </header>
@@ -100,10 +101,10 @@ nav button[aria-current=page]{background:var(--wine);border-color:var(--wine);co
 .cnt{display:inline-flex;align-items:center;gap:5px}
 .empty{text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:16px;margin-top:16px}
 .empty h2{font-size:30px;margin-bottom:8px}
-.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 12px;margin-top:26px}
-.folder{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:118px;width:100%;text-align:left;border:0;border-radius:4px 14px 14px 14px;padding:14px;background:var(--soft);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 10px;margin-top:22px}
+.folder{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;width:100%;text-align:left;border:0;border-radius:4px 14px 14px 14px;padding:14px;background:var(--soft);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.05)}
 .folder::before{content:"";position:absolute;left:0;top:-11px;width:46%;height:16px;border-radius:9px 12px 0 0;background:inherit}
-.folder h3{font-size:22px;line-height:1.08;overflow-wrap:anywhere}
+.folder h3{font-size:19px;line-height:1.08;overflow-wrap:anywhere}
 .folder .fi{width:22px;height:22px;color:var(--wineInk);opacity:.8}
 .folder .meta{margin-top:10px;font-size:13px;gap:4px 10px}
 .folder.ev{background:var(--wine);color:#f4f2ea}
@@ -161,6 +162,13 @@ body.bloq nav,body.bloq #player,body.bloq .player{display:none!important}
     <button class="btn pri ed" data-act="newMusica">Nova pasta</button>
   </div>
   <div class="folders" id="musicList"></div>
+</section>
+<section id="v-exercicios" class="view">
+  <div class="search">
+    <input type="search" id="qx" placeholder="Buscar exercício" aria-label="Buscar exercício">
+    <button class="btn pri ed" data-act="newEx">Nova pasta</button>
+  </div>
+  <div class="folders" id="exList"></div>
 </section>
 
 <style>
@@ -349,6 +357,7 @@ div.letra{border:1px solid var(--line);border-radius:14px;background:var(--soft)
       <button type="button" class="chip" data-ins="T"><span class="dot" style="background:var(--T)"></span>Tenor</button>
       <button type="button" class="chip" data-ins="B"><span class="dot" style="background:var(--B)"></span>Baixo</button>
       <button type="button" class="chip" data-ins="G"><span class="dot" style="background:var(--G)"></span>Todos</button>
+      <button type="button" class="chip" data-ins="U"><span class="dot" style="background:var(--wineInk)"></span>Uníssono</button>
     </div>
     <textarea id="mLetra" placeholder="Santo, santo, santo&#10;[obs: respirar antes do segundo santo]&#10;Senhor Deus do universo [T: entrar uma oitava abaixo]&#10;&#10;Para cifra, deixe os acordes na linha de cima:&#10;   G        D&#10;Santo, santo, santo"></textarea>
     <p class="muted small" style="margin:6px 0 0">As anotações aparecem destacadas na letra, com a cor da voz.</p>
@@ -421,6 +430,26 @@ div.letra{border:1px solid var(--line);border-radius:14px;background:var(--soft)
   </div>
 </div>
 <div id="toast" hidden></div>
+<div id="printArea" aria-hidden="true"></div>
+<style>
+#printArea{display:none}
+@media print{
+  @page{margin:16mm 14mm}
+  body>*:not(#printArea){display:none!important}
+  html,body{background:#fff!important;color:#111!important}
+  #printArea{display:block!important;font:11.5pt/1.5 Inter,system-ui,sans-serif;color:#111}
+  #printArea .pl{break-inside:auto;padding-bottom:6mm}
+  #printArea .pl+.pl{break-before:page}
+  #printArea .pcab{font:600 8pt Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#666;border-bottom:1px solid #ccc;padding-bottom:2mm;margin-bottom:5mm;display:flex;justify-content:space-between}
+  #printArea h1{font:italic 600 24pt/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 3mm;color:#111}
+  #printArea .pobs{font-size:10pt;color:#333;margin:0 0 4mm;padding:2mm 3mm;border:1px solid #ddd;border-radius:2mm}
+  #printArea pre{white-space:pre-wrap;margin:0;font:12pt/1.6 Inter,system-ui,sans-serif;color:#111}
+  #printArea pre.mono{font:10.5pt/1.45 ui-monospace,Menlo,Consolas,monospace}
+  #printArea h2{font:600 9pt Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#666;margin:6mm 0 2mm}
+  #printArea .pn{font-weight:700;border-left:3pt solid #999;padding-left:4pt;margin-left:1pt}
+  #printArea .pn i{font-style:normal;font-weight:400}
+}
+</style>
 
 <style>
 /* visual mais leve: tamanhos menores e equilibrados */
@@ -447,8 +476,8 @@ nav{margin-top:12px;padding-bottom:10px}nav button{min-height:38px;font-size:14p
 .row .t1{font-size:14.5px}.row .t2{font-size:12.5px;line-height:1.35}
 .row .icon{width:36px;height:36px}.row .icon svg{width:17px;height:17px}.play svg{width:19px!important;height:19px!important}
 .dot{width:10px;height:10px}
-.folders{gap:20px 10px;margin-top:22px}
-.folder{min-height:100px;padding:12px}.folder h3{font-size:19px}.folder .fi{width:18px;height:18px}.folder .meta{font-size:12px;margin-top:6px}
+.folders{gap:15px 8px;margin-top:18px}
+.folder{min-height:68px;padding:9px 11px 10px;border-radius:3px 11px 11px 11px}.folder::before{top:-8px;height:11px;width:40%}.folder h3{font-size:16.5px;line-height:1.1}.folder .fi{display:none}.folder .meta{font-size:11.5px;margin-top:5px;gap:2px 8px}.folder .meta .dot{width:8px;height:8px}
 .sub h4{font-size:18px}.sub .num{width:26px;height:26px;font-size:13px}.sub .open{min-height:46px}
 .empty h2{font-size:24px}.empty{padding:30px 16px}
 div.letra pre,details.letra pre{font:15px/1.65 Inter,system-ui,sans-serif;padding:2px 16px 16px}
@@ -623,19 +652,21 @@ async function syncConvites(){
 }
 
 let M=[],A=[],E=[];
-let view='musicas',cur=null,curEv=null,viaEv=false,q='',fNaipe='',aba='musicas';
+let view='musicas',cur=null,curEv=null,viaEv=false,q='',qx='',fNaipe='',aba='musicas';
+const ehEx=m=>!!m&&m.tipo==='ex';
 
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms)}
 function show(v){view=v;render();window.scrollTo(0,0)}
 function render(){
   if(CONVITE){if(!convEv)return;if(view!=='evento'&&view!=='musica'){view='evento';curEv=convEv}if(view==='evento')curEv=convEv;viaEv=true}
-  if(view==='musicas'||view==='eventos')aba=view;
+  if(view==='musicas'||view==='eventos'||view==='exercicios')aba=view;
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+view);
-  const naba=view==='evento'||(view==='musica'&&viaEv)?'eventos':view==='musica'?'musicas':aba;
+  const naba=view==='evento'||(view==='musica'&&viaEv)?'eventos':view==='musica'?(ehEx(M.find(x=>x.id===cur))?'exercicios':'musicas'):aba;
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===naba)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(view==='musicas'){renderMusicas();atualizaLembrete()}
   if(view==='musica')renderMusica();
   if(view==='eventos')renderEventos();
+  if(view==='exercicios')renderExercicios();
   if(view==='evento')renderEvento();
   if(view==='novo')prepNovo();
   if(view==='backup'){renderUso();renderUltimo();if(!bkArquivo)$('#bkPronto').hidden=true}
@@ -643,13 +674,26 @@ function render(){
 const linkOk=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}};
 const ondeLink=u=>{try{const d=new URL(u).hostname.replace(/^www\.|^m\./,'');return /youtu/.test(d)?'YouTube':/spotify/.test(d)?'Spotify':/deezer/.test(d)?'Deezer':/music\.apple|itunes/.test(d)?'Apple Music':d}catch(e){return'link'}};
 const botaoLink=m=>m.link&&linkOk(m.link)?`<a class="btn orig" href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${ICO.yt} Ouvir versão original <span class="muted small">· ${esc(ondeLink(m.link))}</span></a>`:'';
-const NOTA={obs:['Obs',''],S:['Soprano','var(--S)'],C:['Contralto','var(--C)'],T:['Tenor','var(--T)'],B:['Baixo','var(--B)'],G:['Todos','var(--G)']};
-const letraHTML=t=>esc(t).replace(/\[(obs|S|C|T|B|G)\s*:\s*([^\]\n]*)\]/gi,(x,k,txt)=>{const key=k.toLowerCase()==='obs'?'obs':k.toUpperCase();const[n,c]=NOTA[key];return`<span class="nota"${c?` style="box-shadow:inset 3px 0 0 ${c}"`:''}>${txt.trim()?`<b>${n}:</b>${txt.trim()}`:`<b style="margin:0">${n}</b>`}</span>`});
+const NOTA={U:['Uníssono','var(--wineInk)'],obs:['Obs',''],S:['Soprano','var(--S)'],C:['Contralto','var(--C)'],T:['Tenor','var(--T)'],B:['Baixo','var(--B)'],G:['Todos','var(--G)']};
+const uniss=t=>t.replace(/\[\s*un[ií]ssono\s*\]/gi,'[U: ]');
+const letraHTML=t=>uniss(esc(t)).replace(/\[(obs|S|C|T|B|G|U)\s*:\s*([^\]\n]*)\]/gi,(x,k,txt)=>{const key=k.toLowerCase()==='obs'?'obs':k.toUpperCase();const[n,c]=NOTA[key];return`<span class="nota"${c?` style="box-shadow:inset 3px 0 0 ${c}"`:''}>${txt.trim()?`<b>${n}:</b>${txt.trim()}`:`<b style="margin:0">${n}</b>`}</span>`});
 $('#lTools').addEventListener('pointerdown',e=>{if(e.target.closest('[data-ins]'))e.preventDefault()});
-$('#lTools').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const ta=$('#mLetra');const k=b.dataset.ins;const ini=`[${k}: `;const s=ta.selectionStart??ta.value.length,f=ta.selectionEnd??s;const sel=ta.value.slice(s,f);const antes=s>0&&!/\s$/.test(ta.value.slice(0,s))?' ':'';ta.setRangeText(antes+ini+sel+']',s,f,'end');const pos=s+antes.length+ini.length+sel.length;ta.focus();ta.setSelectionRange(pos,pos)});
+$('#lTools').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const ta=$('#mLetra');const k=b.dataset.ins;if(k==='U'){const s0=ta.selectionStart??ta.value.length;const antes0=s0>0&&!/\s$/.test(ta.value.slice(0,s0))?' ':'';ta.setRangeText(antes0+'[Uníssono]',s0,ta.selectionEnd??s0,'end');ta.focus();return}const ini=`[${k}: `;const s=ta.selectionStart??ta.value.length,f=ta.selectionEnd??s;const sel=ta.value.slice(s,f);const antes=s>0&&!/\s$/.test(ta.value.slice(0,s))?' ':'';ta.setRangeText(antes+ini+sel+']',s,f,'end');const pos=s+antes.length+ini.length+sel.length;ta.focus();ta.setSelectionRange(pos,pos)});
+const PCOR={S:'#c0603f',C:'#c79a2b',T:'#4f7fa8',B:'#7a5a44',G:'#8a8a80',U:'#4f5b48',obs:'#999'};
+const letraPrint=t=>uniss(esc(t)).replace(/\[(obs|S|C|T|B|G|U)\s*:\s*([^\]\n]*)\]/gi,(x,k,txt)=>{const key=k.toLowerCase()==='obs'?'obs':k.toUpperCase();const n=NOTA[key][0];return`<span class="pn" style="border-left-color:${PCOR[key]}">${n}${txt.trim()?`: <i>${txt.trim()}</i>`:''}</span>`});
+function imprimir(ms,{cifra=false,cab=''}={}){
+  const pa=$('#printArea');
+  pa.innerHTML=ms.map(m=>{const temL=!!(m.letra||'').trim(),temC=!!(m.cifra||'').trim();
+    const corpo=cifra?(temC?`<pre class="mono">${letraPrint(m.cifra)}</pre>`:'<p>Sem cifra cadastrada.</p>'):(temL?`<pre class="${temCifra(m.letra)?'mono':''}">${letraPrint(m.letra)}</pre>`:'<p>Sem letra cadastrada.</p>');
+    return`<article class="pl"><div class="pcab"><span>EMI Coral · Igreja Edenis</span><span>${esc(cab)}</span></div><h1>${esc(m.titulo)}</h1>${!cifra&&m.obs?`<p class="pobs"><b>Observações:</b> ${esc(m.obs)}</p>`:''}${corpo}</article>`}).join('');
+  const fim=()=>{pa.innerHTML='';window.removeEventListener('afterprint',fim)};
+  window.addEventListener('afterprint',fim);
+  setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho.')}},60);
+}
 const ACORDE=/^\(?[A-G][#b]?(m|maj|min|dim|aug|sus|add|M)?\d*(\([^)]*\))?([#b]\d+)*(\/[A-G][#b]?)?\)?$/;
 const temCifra=t=>String(t||'').split('\n').some(l=>{const w=l.replace(/\[[^\]]*\]/g,'').trim().split(/\s+/).filter(Boolean);return w.length>0&&w.every(x=>ACORDE.test(x)||x==='|'||x==='-')});
-const visM=()=>admin?M:M.filter(m=>!m.oculta);
+const visM=()=>(admin?M:M.filter(m=>!m.oculta)).filter(m=>!ehEx(m));
+const visX=()=>(admin?M:M.filter(m=>!m.oculta)).filter(ehEx);
 const visE=()=>admin?E:E.filter(e=>!e.oculta);
 const selo=o=>o?'<span class="oculta">oculta do coral</span>':'';
 const erroSalvar=e=>{const c=String(e&&(e.code||e.message)||'');return /permission/i.test(c)?'Sem permissão para salvar. Saia e entre de novo com o e-mail do coral (ícone da caixa → Sair da conta).':/unavailable|network|offline/i.test(c)?'Sem internet. Tente de novo.':'Não consegui salvar ('+c.slice(0,60)+').'};
@@ -658,12 +702,20 @@ const nAud=mid=>A.filter(a=>a.musicaId===mid).length;
 const plural=(n,s,p)=>n+' '+(n===1?s:p);
 const dots=mid=>NAIPES.map(([k])=>{const n=A.filter(a=>a.musicaId===mid&&a.naipe===k).length;return n?`<span class="cnt"><span class="dot" style="background:${NCOR[k]}"></span>${n}</span>`:''}).join('');
 
+function cardPasta(m){const n=nAud(m.id);return`<button class="folder${m.oculta?' apagada':''}" data-act="open" data-id="${esc(m.id)}">${ICO.folder}<div><h3>${esc(m.titulo)}</h3><div class="meta">${selo(m.oculta)}${n?plural(n,'áudio','áudios'):'vazia'}${n?dots(m.id):''}${m.link?'<span title="Tem versão original">▶ original</span>':''}</div></div></button>`}
 function renderMusicas(){
   const nq=norm(q);
   const list=visM().filter(m=>!nq||norm(m.titulo+' '+m.letra+' '+(m.cifra||'')).includes(nq)).sort(porTitulo);
   if(!visM().length){$('#musicList').innerHTML=`<div class="empty" style="grid-column:1/-1"><h2>Nenhuma pasta ainda</h2><p class="muted">${admin?'Cada música vira uma pasta, e dentro dela ficam os áudios de cada voz.':'Quando as músicas forem adicionadas, elas aparecem aqui.'}</p><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn pri ed" data-act="newMusica">Criar pasta de música</button><button class="btn ed" data-act="tab" data-v="novo">Importar áudios</button></div></div>`;return}
   if(!list.length){$('#musicList').innerHTML=`<p class="muted" style="grid-column:1/-1">Nenhuma música encontrada.</p>`;return}
-  $('#musicList').innerHTML=list.map(m=>{const n=nAud(m.id);return`<button class="folder${m.oculta?' apagada':''}" data-act="open" data-id="${esc(m.id)}">${ICO.folder}<div><h3>${esc(m.titulo)}</h3><div class="meta">${selo(m.oculta)}${n?plural(n,'áudio','áudios'):'vazia'}${n?dots(m.id):''}${m.link?'<span title="Tem versão original">▶ original</span>':''}</div></div></button>`}).join('')+(q?'':`<button class="folder add ed" data-act="newMusica">+ Nova pasta</button>`);
+  $('#musicList').innerHTML=list.map(cardPasta).join('')+(q?'':`<button class="folder add ed" data-act="newMusica">+ Nova pasta</button>`);
+}
+function renderExercicios(){
+  const nq=norm(qx);
+  const list=visX().filter(m=>!nq||norm(m.titulo+' '+m.letra+' '+(m.obs||'')).includes(nq)).sort(porTitulo);
+  if(!visX().length){$('#exList').innerHTML=`<div class="empty" style="grid-column:1/-1"><h2>Nenhum exercício ainda</h2><p class="muted">${admin?'Crie uma pasta para cada exercício (aquecimento, respiração, vocalize…) e coloque dentro os áudios.':'Quando os exercícios forem adicionados, eles aparecem aqui.'}</p><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn pri ed" data-act="newEx">Criar pasta de exercício</button></div></div>`;return}
+  if(!list.length){$('#exList').innerHTML=`<p class="muted" style="grid-column:1/-1">Nenhum exercício encontrado.</p>`;return}
+  $('#exList').innerHTML=list.map(cardPasta).join('')+(qx?'':`<button class="folder add ed" data-act="newEx">+ Nova pasta</button>`);
 }
 
 function audioRow(a){
@@ -675,13 +727,14 @@ const ordena=(a,b)=>(b.data||'').localeCompare(a.data||'')||'SCTBG'.indexOf(a.na
 function renderMusica(){
   const m=M.find(x=>x.id===cur);const el=$('#v-musica');
   if(!m||(m.oculta&&!admin)){show(aba);return}
+  const ex=ehEx(m);
   if(CONVITE){const ce=E.find(x=>x.id===convEv);if(!ce||!(ce.musicas||[]).includes(m.id)){show('evento');return}}
   const ev=viaEv?E.find(x=>x.id===curEv):null;
   const todos=A.filter(a=>a.musicaId===m.id);
   const lista=todos.filter(a=>!fNaipe||a.naipe===fNaipe).sort(ordena);
   const naipesUsados=NAIPES.filter(([k])=>todos.some(a=>a.naipe===k));
   const emEv=CONVITE?[]:visE().filter(e=>(e.musicas||[]).includes(m.id));
-  const crumbs=CONVITE&&ev?`<button data-act="openEv" data-id="${esc(ev.id)}">‹ ${esc(ev.nome)}</button>`:ev?`<button data-act="tab" data-v="eventos">Eventos</button><span>›</span><button data-act="openEv" data-id="${esc(ev.id)}">${esc(ev.nome)}</button>`:`<button data-act="tab" data-v="musicas">Músicas</button>`;
+  const crumbs=CONVITE&&ev?`<button data-act="openEv" data-id="${esc(ev.id)}">‹ ${esc(ev.nome)}</button>`:ev?`<button data-act="tab" data-v="eventos">Eventos</button><span>›</span><button data-act="openEv" data-id="${esc(ev.id)}">${esc(ev.nome)}</button>`:ex?`<button data-act="tab" data-v="exercicios">Exercícios</button>`:`<button data-act="tab" data-v="musicas">Músicas</button>`;
   el.innerHTML=`<div class="crumbs">${crumbs}${CONVITE?'':'<span>›</span>'}</div>
   <div class="mhead"><div><h2>${esc(m.titulo)}</h2>${m.oculta?`<div class="meta">${selo(1)}</div>`:''}${emEv.length?`<div class="meta">${emEv.map(e=>`<button class="tag" style="border:0" data-act="openEv" data-id="${esc(e.id)}">${esc(e.nome)}</button>`).join('')}</div>`:''}</div>
   <div class="acts ed"><button class="btn" data-act="ocultaM" title="Ocultar ou mostrar esta pasta para o coral">${m.oculta?'Mostrar ao coral':'Ocultar'}</button><button class="btn" data-act="editMusica">Editar</button><button class="btn ghost danger" data-act="delMusica">Excluir</button></div></div>
@@ -689,8 +742,8 @@ function renderMusica(){
   <div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Áudios (${todos.length})</h3><button class="btn pri ed" data-act="addAudio">+ Áudio</button></div>
   ${naipesUsados.length>1?`<div class="chips" style="margin-bottom:12px"><button class="chip" data-act="naipe" data-n="" aria-pressed="${!fNaipe}">Todas as vozes</button>${naipesUsados.map(([k,n])=>`<button class="chip" data-act="naipe" data-n="${k}" aria-pressed="${fNaipe===k}"><span class="dot" style="background:${NCOR[k]}"></span> ${n}</button>`).join('')}</div>`:''}
   <div class="rows">${lista.length?lista.map(audioRow).join(''):`<p class="muted">${admin?'Pasta vazia. Toque em + Áudio para gravar ou importar.':'Ainda não há áudios nesta música.'}</p>`}</div></div>
-  <div class="sec"><h3>Letra</h3>${m.obs?`<p class="obsg"><b>Observações:</b> ${esc(m.obs)}</p>`:''}${m.letra?`<div class="letra${temCifra(m.letra)?' cifra':''}"><pre>${letraHTML(m.letra)}</pre></div>`:`<p class="muted small" style="margin:0">Sem letra cadastrada. <button class="btn ghost ed" style="min-height:36px;padding:0 6px;color:var(--wineInk)" data-act="editMusica">Adicionar letra</button></p>`}</div>
-  <div class="sec"><h3>Cifra</h3>${m.cifra?`<details class="letra cifra cifrabox"><summary>Toque para abrir a cifra</summary><pre>${letraHTML(m.cifra)}</pre></details>`:`<p class="muted small" style="margin:0">Sem cifra cadastrada. <button class="btn ghost ed" style="min-height:36px;padding:0 6px;color:var(--wineInk)" data-act="editMusica">Adicionar cifra</button></p>`}</div>`;
+  <div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h3 style="margin:0">Letra</h3>${m.letra?`<button class="btn pri" data-act="printL">Imprimir / PDF</button>`:''}</div>${m.obs?`<p class="obsg"><b>Observações:</b> ${esc(m.obs)}</p>`:''}${m.letra?`<div class="letra${temCifra(m.letra)?' cifra':''}"><pre>${letraHTML(m.letra)}</pre></div>`:`<p class="muted small" style="margin:0">Sem letra cadastrada. <button class="btn ghost ed" style="min-height:36px;padding:0 6px;color:var(--wineInk)" data-act="editMusica">Adicionar letra</button></p>`}</div>
+  <div class="sec"><h3>Cifra</h3>${m.cifra?`<details class="letra cifra cifrabox"><summary>Toque para abrir a cifra</summary><pre>${letraHTML(m.cifra)}</pre><div style="padding:0 16px 14px"><button class="btn" data-act="printC">Imprimir cifra / PDF</button></div></details>`:`<p class="muted small" style="margin:0">Sem cifra cadastrada. <button class="btn ghost ed" style="min-height:36px;padding:0 6px;color:var(--wineInk)" data-act="editMusica">Adicionar cifra</button></p>`}</div>`;
 }
 
 const ordEv=(a,b)=>{const h=hoje(),g=e=>!e.data?2:e.data>=h?0:1,ga=g(a),gb=g(b);if(ga!==gb)return ga-gb;if(ga===0)return a.data.localeCompare(b.data);if(ga===1)return b.data.localeCompare(a.data);return a.nome.localeCompare(b.nome,'pt-BR')};
@@ -718,7 +771,7 @@ function renderEvento(){
   el.innerHTML=`${CONVITE?`<p class="convaviso">Acesso de convidado · válido até ${esc(fData(convAte))}</p>`:`<div class="crumbs"><button data-act="tab" data-v="eventos">Eventos</button><span>›</span></div>`}
   <div class="mhead"><div><h2>${esc(e.nome)}</h2><div class="meta">${selo(e.oculta)}${e.data?`<span>${esc(fDia(e.data))}</span>`:''}${e.obs?`<span>${esc(e.obs)}</span>`:''}</div></div>
   <div class="acts ed"><button class="btn" data-act="convites">Convidados</button><button class="btn" data-act="ocultaE">${e.oculta?'Mostrar ao coral':'Ocultar'}</button><button class="btn" data-act="editEv">Editar</button><button class="btn ghost danger" data-act="delEv">Excluir</button></div></div>
-  <div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Músicas (${ms.length})</h3><button class="btn pri ed" data-act="pickEv">+ Músicas</button></div>
+  <div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Músicas (${ms.length})</h3><div class="acts">${ms.some(m=>(m.letra||'').trim())?`<button class="btn pri" data-act="printEv">Imprimir letras</button>`:''}<button class="btn pri ed" data-act="pickEv">+ Músicas</button></div></div>
   ${caixaFila(e,ms)}
   <div class="rows">${ms.length?ms.map((m,i)=>{const n=nAud(m.id);return`<div class="sub"><button class="open" data-act="openSub" data-id="${esc(m.id)}"><span class="num">${i+1}</span><span>${ICO.folder}</span><span style="flex:1"><h4>${esc(m.titulo)}</h4><span class="t2">${m.oculta?'oculta do coral · ':''}${n?plural(n,'áudio','áudios'):'pasta vazia'}</span></span></button><button class="icon ed" data-act="mvSub" data-i="${i}" data-d="-1" aria-label="Subir"${i?'':' disabled style="opacity:.3"'}>${ICO.up}</button><button class="icon ed" data-act="mvSub" data-i="${i}" data-d="1" aria-label="Descer"${i<ms.length-1?'':' disabled style="opacity:.3"'}>${ICO.down}</button><button class="icon ed" data-act="rmSub" data-id="${esc(m.id)}" aria-label="Tirar do evento">${ICO.x}</button></div>`}).join(''):`<p class="muted">${admin?'Nenhuma música neste evento ainda. Toque em + Músicas para escolher do repertório.':'Nenhuma música neste evento ainda.'}</p>`}</div>
   ${ms.length?'<p class="muted small ed" style="margin-top:12px">Tirar uma música do evento não apaga a pasta nem os áudios dela.</p>':''}</div>`;
@@ -736,7 +789,7 @@ async function salvaEv(e){await put('eventos',e);const i=E.findIndex(x=>x.id===e
 function abrirPick(){const e=E.find(x=>x.id===curEv);if(!e)return;pSel=[...(e.musicas||[])];$('#pQ').value='';$('#pNova').value='';renderPick();$('#modalP').hidden=false}
 function renderPick(){
   const nq=norm($('#pQ').value);
-  const ls=[...M].sort(porTitulo).filter(m=>!nq||norm(m.titulo).includes(nq));
+  const ls=M.filter(m=>!ehEx(m)).sort(porTitulo).filter(m=>!nq||norm(m.titulo).includes(nq));
   $('#pList').innerHTML=ls.length?ls.map(m=>`<label class="pick"><input type="checkbox" data-pid="${esc(m.id)}"${pSel.includes(m.id)?' checked':''}><span style="flex:1;font-weight:500">${esc(m.titulo)}</span><span class="muted small">${plural(nAud(m.id),'áudio','áudios')}</span></label>`).join(''):'<p class="muted small">Nenhuma música encontrada.</p>';
 }
 $('#pQ').addEventListener('input',renderPick);
@@ -758,7 +811,7 @@ async function apagarEv(){const e=E.find(x=>x.id===curEv);if(!e)return;if(!confi
 let pend=[],nNaipe='',rec=null,recStart=0,recInt=null,wake=null,preMus='';
 function prepNovo(){
   const sel=$('#nMus');const atual=preMus||sel.value;
-  sel.innerHTML='<option value="">Escolha a música…</option>'+[...M].sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt-BR')).map(m=>`<option value="${esc(m.id)}">${esc(m.titulo)}</option>`).join('')+'<option value="__nova">+ Nova música…</option>';
+  sel.innerHTML='<option value="">Escolha a música…</option>'+[...M].filter(m=>!ehEx(m)).sort(porTitulo).map(m=>`<option value="${esc(m.id)}">${esc(m.titulo)}</option>`).join('')+(M.some(ehEx)?'<optgroup label="Exercícios">'+M.filter(ehEx).sort(porTitulo).map(m=>`<option value="${esc(m.id)}">${esc(m.titulo)}</option>`).join('')+'</optgroup>':'')+'<option value="__nova">+ Nova música…</option>';
   sel.value=M.some(m=>m.id===atual)||atual==='__nova'?atual:'';preMus='';
   $('#nMusNova').hidden=sel.value!=='__nova';
   $('#nNaipe').innerHTML=NAIPES.map(([k,n])=>`<button class="chip" data-act="nNaipe" data-n="${k}" aria-pressed="${nNaipe===k}"><span class="dot" style="background:${NCOR[k]}"></span>${n}</button>`).join('');
@@ -833,10 +886,11 @@ async function salvarNovo(){
 }
 
 /* ---------- músicas ---------- */
-let editando=null;
-function abrirModal(m){
-  editando=m||null;
-  $('#mTitle').textContent=m?'Editar música':'Nova pasta de música';
+let editando=null,novoTipo='';
+function abrirModal(m,tipo){
+  editando=m||null;novoTipo=m?(m.tipo||''):(tipo||'');const ex=novoTipo==='ex';
+  $('#mTitle').textContent=m?(ex?'Editar exercício':'Editar música'):(ex?'Nova pasta de exercício':'Nova pasta de música');
+  $('label[for=mNome]').textContent=ex?'Nome do exercício':'Nome da música';
   $('#mNome').value=m?.titulo||'';$('#mLetra').value=m?.letra||'';$('#mObs').value=m?.obs||'';$('#mCifra').value=m?.cifra||'';$('#mLink').value=m?.link||'';
   $('#modal').hidden=false;setTimeout(()=>$('#mNome').focus(),50);
 }
@@ -847,7 +901,7 @@ $('#mForm').addEventListener('submit',async e=>{
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   if(link&&!linkOk(link)){toast('Esse link não parece válido. Copie o endereço completo da música.');return}
   const obs=$('#mObs').value.trim();const cifra=$('#mCifra').value.replace(/\s+$/,'');
-  const m=editando?{...editando,titulo,link,obs,cifra,letra:$('#mLetra').value}:{id:uid(),titulo,link,obs,cifra,letra:$('#mLetra').value,criado:Date.now()};
+  const m=editando?{...editando,titulo,link,obs,cifra,letra:$('#mLetra').value}:{id:uid(),titulo,link,obs,cifra,letra:$('#mLetra').value,criado:Date.now(),...(novoTipo==='ex'?{tipo:'ex'}:{})};
   try{await put('musicas',m)}catch(err){console.error(err);toast(erroSalvar(err),8000);return}
   const i=M.findIndex(x=>x.id===m.id);if(i>=0)M[i]=m;else M.push(m);
   $('#modal').hidden=true;cur=m.id;fNaipe='';if(!editando)viaEv=false;show('musica');
@@ -866,7 +920,7 @@ async function apagarMusica(){
   for(const a of as){if(playing===a.id)pararPlayer();await del('blobs',a.id);await del('audios',a.id)}
   await del('musicas',m.id);
   for(const e of E.filter(e=>(e.musicas||[]).includes(m.id)))await salvaEv({...e,musicas:e.musicas.filter(x=>x!==m.id)});
-  A=A.filter(a=>a.musicaId!==m.id);M=M.filter(x=>x.id!==m.id);show(viaEv&&curEv?'evento':'musicas');
+  A=A.filter(a=>a.musicaId!==m.id);M=M.filter(x=>x.id!==m.id);show(viaEv&&curEv?'evento':ehEx(m)?'exercicios':'musicas');
 }
 function extDe(a){if(a.ext)return a.ext;const t=a.mime||'';return t.includes('mp4')||t.includes('aac')||t.includes('m4a')?'m4a':t.includes('mpeg')?'mp3':t.includes('ogg')||t.includes('opus')?'ogg':t.includes('wav')?'wav':t.includes('webm')?'webm':'audio'}
 const limpo=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'').trim();
@@ -945,6 +999,7 @@ function infoBar(){
 function ctxSeq(){
   const evId=filaEv||((viaEv||CONVITE)&&curEv)||null;const e=evId&&E.find(x=>x.id===evId);
   if(e)return{ev:e.id,ms:(e.musicas||[]).map(id=>visM().find(m=>m.id===id)).filter(Boolean),nome:e.nome};
+  const cm=M.find(x=>x.id===cur);if(ehEx(cm)&&view==='musica')return{ev:null,ms:[...visX()].sort(porTitulo),nome:'todos os exercícios'};
   return{ev:null,ms:[...visM()].sort(porTitulo),nome:'todas as músicas'};
 }
 function renderSeq(){
@@ -1135,6 +1190,9 @@ document.addEventListener('click',e=>{
   else if(act==='dl')baixar(id);
   else if(act==='delAudio')apagarAudio(id);
   else if(act==='newMusica')abrirModal(null);
+  else if(act==='newEx')abrirModal(null,'ex');
+  else if(act==='printL'||act==='printC'){const m=M.find(x=>x.id===cur);if(m)imprimir([m],{cifra:act==='printC',cab:act==='printC'?'Cifra':(ehEx(m)?'Exercício':'Letra')})}
+  else if(act==='printEv'){const e=E.find(x=>x.id===curEv);if(!e)return;const ms=(e.musicas||[]).map(id=>visM().find(m=>m.id===id)).filter(m=>m&&(m.letra||'').trim());if(ms.length)imprimir(ms,{cab:e.nome})}
   else if(act==='editMusica')abrirModal(M.find(x=>x.id===cur));
   else if(act==='delMusica')apagarMusica();
   else if(act==='addAudio'){preMus=cur;volta=[view,cur,curEv,viaEv];show('novo')}
@@ -1208,7 +1266,7 @@ async function alternaOculta(col,o){
   const L=col==='musicas'?M:E;const i=L.findIndex(x=>x.id===o.id);if(i>=0)L[i]=novo;
   toast(novo.oculta?'Pasta oculta: o coral não vê nem ouve esta pasta.':'Pasta visível para o coral de novo.',3500);render();
 }
-const EDITA=new Set(['newMusica','editMusica','delMusica','addAudio','delAudio','newEv','editEv','delEv','pickEv','mvSub','rmSub','rec','saveNovo','exportar','migrar','bkShare','bkBaixar','adiar','irBackup','ocultaM','ocultaE','edAdd','edRm','convites','cvCriar','cvApagar','novoLink']);
+const EDITA=new Set(['newEx','newMusica','editMusica','delMusica','addAudio','delAudio','newEv','editEv','delEv','pickEv','mvSub','rmSub','rec','saveNovo','exportar','migrar','bkShare','bkBaixar','adiar','irBackup','ocultaM','ocultaE','edAdd','edRm','convites','cvCriar','cvApagar','novoLink']);
 $('#lForm').addEventListener('submit',async e=>{
   e.preventDefault();const em=$('#lEmail').value.trim(),se=$('#lSenha').value;
   $('#lErro').hidden=true;
@@ -1216,6 +1274,7 @@ $('#lForm').addEventListener('submit',async e=>{
   catch(err){const c=err&&err.code||'';$('#lErro').textContent=/invalid|wrong|not-found|credential/.test(c)?'E-mail ou senha incorretos.':/too-many/.test(c)?'Muitas tentativas. Espere alguns minutos.':/network/.test(c)?'Sem internet.':'Não consegui entrar ('+c+').';$('#lErro').hidden=false}
 });
 $('#q').addEventListener('input',e=>{q=e.target.value;renderMusicas()});
+$('#qx').addEventListener('input',e=>{qx=e.target.value;renderExercicios()});
 $('#nMus').addEventListener('change',e=>{$('#nMusNova').hidden=e.target.value!=='__nova';if(e.target.value==='__nova')$('#nMusNova').focus()});
 $('#nFile').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';
