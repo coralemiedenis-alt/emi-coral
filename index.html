@@ -431,6 +431,19 @@ div.letra{border:1px solid var(--line);border-radius:14px;background:var(--soft)
 </div>
 <div id="toast" hidden></div>
 <div id="printArea" aria-hidden="true"></div>
+<div id="modalX" class="modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="xTit">
+  <div class="sheet" style="max-width:440px">
+    <h2 id="xTit" style="font-size:24px;margin-bottom:8px">Excluir?</h2>
+    <p id="xTxt" class="muted" style="margin:0 0 14px"></p>
+    <label class="f" for="xIn" style="margin-top:0">Para confirmar, escreva <b>DELETAR</b></label>
+    <input type="text" id="xIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETAR" style="margin-bottom:16px;text-transform:uppercase;letter-spacing:.08em">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn pri" type="button" id="xNao" style="flex:1;min-height:48px">Cancelar</button>
+      <button class="btn" type="button" id="xSim" style="flex:1;min-height:48px;background:#b3362a;border-color:#b3362a;color:#fff;font-weight:700">Excluir</button>
+    </div>
+  </div>
+</div>
+<style>.row .icon[data-act=delAudio]{margin-left:10px;opacity:.75}</style>
 <style>
 #printArea{display:none}
 @media print{
@@ -739,10 +752,13 @@ function imprimir(ms,{cifra=false,cab=''}={}){
     if(!cifra&&temL&&!temCifra(m.letra))return`<article class="pl">${roteiroHTML(m)}</article>`;
     return`<article class="pl"><div class="pcab"><span>EMI Coral · Igreja Edenis</span><span>${esc(cab)}</span></div><h1>${esc(m.titulo)}</h1>${!cifra&&m.obs?`<p class="pobs"><b>Observações:</b> ${esc(m.obs)}</p>`:''}${corpo}</article>`}).join('');
   if(!cifra)ajustaPagina(pa);
-  const fim=()=>{pa.innerHTML='';window.removeEventListener('afterprint',fim)};
-  window.addEventListener('afterprint',fim);
-  setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho.')}},60);
+  try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho.')}
 }
+function confirma(tit,txt,sim='Excluir'){return new Promise(r=>{const m=$('#modalX');$('#xTit').textContent=tit;$('#xTxt').textContent=txt;$('#xSim').textContent=sim;const inp=$('#xIn'),bs=$('#xSim');inp.value='';
+  const ok=()=>inp.value.trim().toUpperCase()==='DELETAR';const upd=()=>{bs.disabled=!ok();bs.style.opacity=ok()?'1':'.4'};upd();m.hidden=false;
+  const fim=v=>{m.hidden=true;bs.onclick=$('#xNao').onclick=m.onclick=inp.oninput=inp.onkeydown=null;r(v)};
+  inp.oninput=upd;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(ok())fim(true)}};
+  $('#xNao').onclick=()=>fim(false);bs.onclick=()=>{if(ok())fim(true)};m.onclick=e=>{if(e.target===m)fim(false)};setTimeout(()=>inp.focus(),60)})}
 const ACORDE=/^\(?[A-G][#b]?(m|maj|min|dim|aug|sus|add|M)?\d*(\([^)]*\))?([#b]\d+)*(\/[A-G][#b]?)?\)?$/;
 const temCifra=t=>String(t||'').split('\n').some(l=>{const w=l.replace(/\[[^\]]*\]/g,'').trim().split(/\s+/).filter(Boolean);return w.length>0&&w.every(x=>ACORDE.test(x)||x==='|'||x==='-')});
 const visM=()=>(admin?M:M.filter(m=>!m.oculta)).filter(m=>!ehEx(m));
@@ -858,7 +874,7 @@ $('#pForm').addEventListener('submit',async ev=>{
 });
 async function moverSub(i,d){const e=E.find(x=>x.id===curEv);if(!e)return;const ms=(e.musicas||[]).filter(id=>M.some(m=>m.id===id));const j=i+d;if(j<0||j>=ms.length)return;[ms[i],ms[j]]=[ms[j],ms[i]];await salvaEv({...e,musicas:ms});renderEvento()}
 async function tirarSub(id){const e=E.find(x=>x.id===curEv);if(!e)return;await salvaEv({...e,musicas:(e.musicas||[]).filter(x=>x!==id)});renderEvento()}
-async function apagarEv(){const e=E.find(x=>x.id===curEv);if(!e)return;if(!confirm(`Excluir o evento "${e.nome}"? As pastas das músicas e os áudios continuam em Músicas.`))return;await del('eventos',e.id);E=E.filter(x=>x.id!==e.id);show('eventos')}
+async function apagarEv(){const e=E.find(x=>x.id===curEv);if(!e)return;if(!await confirma(`Excluir o evento "${e.nome}"?`,'As pastas das músicas e os áudios continuam em Músicas.','Excluir evento'))return;await del('eventos',e.id);E=E.filter(x=>x.id!==e.id);show('eventos')}
 
 /* ---------- adicionar áudio ---------- */
 let pend=[],nNaipe='',rec=null,recStart=0,recInt=null,wake=null,preMus='';
@@ -962,14 +978,15 @@ $('#mForm').addEventListener('submit',async e=>{
 
 async function apagarAudio(id){
   const a=A.find(x=>x.id===id);if(!a)return;
-  if(!confirm(`Excluir este áudio (${NNOME[a.naipe]}, ${fData(a.data)})?`))return;
+  const mm=M.find(x=>x.id===a.musicaId);
+  if(!await confirma('Excluir este áudio?',`${NNOME[a.naipe]||a.naipe} · ${fData(a.data)}${mm?' · '+mm.titulo:''}. Depois de excluir, não dá para recuperar pelo app.`,'Excluir áudio'))return;
   if(playing===id)pararPlayer();
   await del('blobs',id);await del('audios',id);A=A.filter(x=>x.id!==id);render();
 }
 async function apagarMusica(){
   const m=M.find(x=>x.id===cur);if(!m)return;
   const as=A.filter(a=>a.musicaId===m.id);
-  if(!confirm(`Excluir "${m.titulo}"${as.length?` e seus ${as.length} áudio(s)`:''}? Não dá para desfazer.`))return;
+  if(!await confirma(`Excluir "${m.titulo}"?`,`${as.length?`A pasta e os ${as.length} áudio(s) dela serão apagados. `:''}Não dá para desfazer.`,'Excluir pasta'))return;
   for(const a of as){if(playing===a.id)pararPlayer();await del('blobs',a.id);await del('audios',a.id)}
   await del('musicas',m.id);
   for(const e of E.filter(e=>(e.musicas||[]).includes(m.id)))await salvaEv({...e,musicas:e.musicas.filter(x=>x!==m.id)});
