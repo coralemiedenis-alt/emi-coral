@@ -436,7 +436,7 @@ div.letra{border:1px solid var(--line);border-radius:14px;background:var(--soft)
 @media print{
   @page{margin:16mm 14mm}
   body>*:not(#printArea){display:none!important}
-  html,body{background:#fff!important;color:#111!important}
+  html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
   #printArea{display:block!important;font:11.5pt/1.5 Inter,system-ui,sans-serif;color:#111}
   #printArea .pl{break-inside:auto;padding-bottom:6mm}
   #printArea .pl+.pl{break-before:page}
@@ -448,7 +448,28 @@ div.letra{border:1px solid var(--line);border-radius:14px;background:var(--soft)
   #printArea h2{font:600 9pt Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#666;margin:6mm 0 2mm}
   #printArea .pn{font-weight:700;border-left:3pt solid #999;padding-left:4pt;margin-left:1pt}
   #printArea .pn i{font-style:normal;font-weight:400}
+  @page{size:A4;margin:0}
+  #printArea .pl{padding:13mm 14mm 12mm;box-sizing:border-box}
 }
+#printArea.medindo{display:block!important;position:absolute;left:-10000px;top:0;width:210mm;background:#fff;color:#111;font:11.5pt/1.5 Inter,system-ui,sans-serif}
+#printArea.medindo .pl{padding:13mm 14mm 12mm;box-sizing:border-box}
+#printArea .rt{font-family:Inter,system-ui,sans-serif;color:#111;font-size:12.5pt}
+#printArea .rt h1.rtt{font:700 1.45em/1.2 Inter,system-ui,sans-serif;text-align:center;text-transform:uppercase;margin:0 0 .5em;letter-spacing:.01em}
+#printArea .rt .rmel{font-weight:700;font-size:.6em;text-transform:uppercase;letter-spacing:.03em;margin:.2em 0 .9em}
+#printArea .rt .robs{font-style:italic;color:#666;font-size:.8em;text-align:center;margin:-.2em 0 .8em}
+#printArea .rt .rsec{display:flex;align-items:stretch;margin:0 0 .75em}
+#printArea .rt .rlab{flex:0 0 30mm;align-self:center;text-align:right;font-weight:700;font-size:.6em;line-height:1.25;text-transform:uppercase;padding-right:2mm}
+#printArea .rt .rbr{flex:0 0 9px;display:flex;flex-direction:column;margin-right:6px}
+#printArea .rt .rbr .a{height:5px;margin-left:4px;border-left:1.2px solid #222;border-top:1.2px solid #222;border-top-left-radius:6px}
+#printArea .rt .rbr .l{flex:1;margin-left:4px;border-left:1.2px solid #222}
+#printArea .rt .rbr .m1{height:4px;width:4px;border-right:1.2px solid #222;border-bottom:1.2px solid #222;border-bottom-right-radius:5px}
+#printArea .rt .rbr .m2{height:4px;width:4px;border-right:1.2px solid #222;border-top:1.2px solid #222;border-top-right-radius:5px}
+#printArea .rt .rbr .z{height:5px;margin-left:4px;border-left:1.2px solid #222;border-bottom:1.2px solid #222;border-bottom-left-radius:6px}
+#printArea .rt .rtx{flex:1;min-width:0;text-transform:uppercase;line-height:1.38;padding:1px 0}
+#printArea .rt .rtx .gap{height:.65em}
+#printArea .rt .pin{text-transform:none;font-style:italic;color:#666;font-size:.78em}
+</style>
+<style>
 </style>
 
 <style>
@@ -681,11 +702,43 @@ $('#lTools').addEventListener('pointerdown',e=>{if(e.target.closest('[data-ins]'
 $('#lTools').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const ta=$('#mLetra');const k=b.dataset.ins;if(k==='U'){const s0=ta.selectionStart??ta.value.length;const antes0=s0>0&&!/\s$/.test(ta.value.slice(0,s0))?' ':'';ta.setRangeText(antes0+'[Uníssono]',s0,ta.selectionEnd??s0,'end');ta.focus();return}const ini=`[${k}: `;const s=ta.selectionStart??ta.value.length,f=ta.selectionEnd??s;const sel=ta.value.slice(s,f);const antes=s>0&&!/\s$/.test(ta.value.slice(0,s))?' ':'';ta.setRangeText(antes+ini+sel+']',s,f,'end');const pos=s+antes.length+ini.length+sel.length;ta.focus();ta.setSelectionRange(pos,pos)});
 const PCOR={S:'#c0603f',C:'#c79a2b',T:'#4f7fa8',B:'#7a5a44',G:'#8a8a80',U:'#4f5b48',obs:'#999'};
 const letraPrint=t=>uniss(esc(t)).replace(/\[(obs|S|C|T|B|G|U)\s*:\s*([^\]\n]*)\]/gi,(x,k,txt)=>{const key=k.toLowerCase()==='obs'?'obs':k.toUpperCase();const n=NOTA[key][0];return`<span class="pn" style="border-left-color:${PCOR[key]}">${n}${txt.trim()?`: <i>${txt.trim()}</i>`:''}</span>`});
+const MELN={S:'Soprano',C:'Contralto',T:'Tenor',B:'Baixo',G:'Todos',U:'Uníssono',OBS:''};
+const anotTxt=(k,txt)=>{const key=k.toLowerCase()==='obs'?'obs':k.toUpperCase();const n=key==='obs'?'':NOTA[key][0];txt=(txt||'').trim();return key==='obs'?txt:(txt?n+' '+txt:n)};
+const ANOT=/\[(obs|S|C|T|B|G|U)\s*:\s*([^\]\n]*)\]/gi;
+const negrito=h=>h.replace(/\*([^*\n]+)\*/g,'<b>$1</b>');
+const linhaRot=l=>negrito(uniss(esc(l)).replace(ANOT,(x,k,t)=>`<span class="pin">(${anotTxt(k,t)})</span>`));
+function roteiroHTML(m){
+  const ls=String(m.letra||'').replace(/\r/g,'').split('\n');
+  while(ls.length&&!ls[0].trim())ls.shift();
+  if(ls.length&&norm(ls[0].replace(/[*\[\]]/g,''))===norm(m.titulo))ls.shift();
+  const out=[];let cur=null;
+  const fecha=()=>{if(!cur)return;while(cur.ls.length&&!cur.ls[cur.ls.length-1].trim())cur.ls.pop();while(cur.ls.length&&!cur.ls[0].trim())cur.ls.shift();if(cur.ls.length||cur.lab)out.push({t:'sec',...cur});cur=null};
+  for(const l of ls){
+    const t=l.trim();const tu=uniss(t);
+    if(/^melodia\b/i.test(t)){fecha();out.push({t:'mel',h:esc(uniss(t).replace(/^melodia\s*[:\-–]?\s*/i,'').replace(ANOT,(x,k,tt)=>' '+anotTxt(k,tt)+' ').replace(/\s+/g,' ').trim())});continue}
+    if(tu&&tu.replace(ANOT,'').trim()===''){const lab=[];tu.replace(ANOT,(x,k,tt)=>{lab.push(anotTxt(k,tt))});const L=lab.filter(Boolean).join(' · ');if(cur&&!cur.ls.some(x=>x.trim()))cur.lab=[cur.lab,L].filter(Boolean).join(' · ');else{fecha();cur={lab:L,ls:[]}}continue}
+    if(/^\*[^*]+\*$/.test(t)){fecha();out.push({t:'sec',lab:'',ls:[l]});continue}
+    if(!cur)cur={lab:'',ls:[]};
+    if(!t&&!cur.ls.length)continue;
+    cur.ls.push(l);
+  }
+  fecha();
+  const br='<div class="rbr" aria-hidden="true"><i class="a"></i><i class="l"></i><i class="m1"></i><i class="m2"></i><i class="l"></i><i class="z"></i></div>';
+  return`<div class="rt"><h1 class="rtt">${esc(m.titulo)}</h1>${m.obs?`<p class="robs">${esc(m.obs)}</p>`:''}${out.map(o=>o.t==='mel'?`<p class="rmel">Melodia: ${o.h}</p>`:`<div class="rsec"><div class="rlab">${esc(o.lab)}</div>${br}<div class="rtx">${o.ls.map(x=>x.trim()?`<div>${linhaRot(x)}</div>`:'<div class="gap"></div>').join('')}</div></div>`).join('')}</div>`;
+}
+function ajustaPagina(pa){
+  pa.classList.add('medindo');
+  const lim=297*96/25.4-4;
+  pa.querySelectorAll('.pl').forEach(pl=>{const rt=pl.querySelector('.rt');if(!rt)return;let fs=14;rt.style.fontSize=fs+'pt';while(pl.scrollHeight>lim&&fs>9){fs-=.5;rt.style.fontSize=fs+'pt'}});
+  pa.classList.remove('medindo');
+}
 function imprimir(ms,{cifra=false,cab=''}={}){
   const pa=$('#printArea');
   pa.innerHTML=ms.map(m=>{const temL=!!(m.letra||'').trim(),temC=!!(m.cifra||'').trim();
     const corpo=cifra?(temC?`<pre class="mono">${letraPrint(m.cifra)}</pre>`:'<p>Sem cifra cadastrada.</p>'):(temL?`<pre class="${temCifra(m.letra)?'mono':''}">${letraPrint(m.letra)}</pre>`:'<p>Sem letra cadastrada.</p>');
+    if(!cifra&&temL&&!temCifra(m.letra))return`<article class="pl">${roteiroHTML(m)}</article>`;
     return`<article class="pl"><div class="pcab"><span>EMI Coral · Igreja Edenis</span><span>${esc(cab)}</span></div><h1>${esc(m.titulo)}</h1>${!cifra&&m.obs?`<p class="pobs"><b>Observações:</b> ${esc(m.obs)}</p>`:''}${corpo}</article>`}).join('');
+  if(!cifra)ajustaPagina(pa);
   const fim=()=>{pa.innerHTML='';window.removeEventListener('afterprint',fim)};
   window.addEventListener('afterprint',fim);
   setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho.')}},60);
